@@ -1,0 +1,6 @@
+{
+  "name": "procedural-agents",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test" }
+}
