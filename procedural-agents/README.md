@@ -1,113 +1,185 @@
 # Procedural Agents
 
-**Status:** First demo built
+**What would your AI agent look like if its shape came from how you use it?**
 
-What would your AI agent look like if its shape came from how you actually use it?
+I run several personal AI agents. They have different personalities, different
+responsibilities, and different relationships with me.
 
-## The problem
+But visually? They don't have much of an identity.
 
-We all use agents differently. Some of us talk to them all day; some mostly hand
-them data and check in now and then. Today none of that shows. Every agent looks
-the same no matter how it's been used, so there's no way to *see* the
-relationship between a person and their agent.
+I wanted to see whether I could generate an agent's appearance from its personality
+and how someone interacts with it, rather than designing an avatar for every agent.
 
-## Who it's for
-
-Anyone who uses an AI agent. To draw their agent, I need to know:
-
-- which agent they use
-- how they interact with it, directly and indirectly
-- what data they give it
-- any other patterns in how they use it
+[**Try the interactive demo**](https://haleyparks329.github.io/standalones/procedural-agents/)
 
 ## The idea
 
-I believe unique shapes can be derived from agent-user interaction patterns,
-because we all have different ways of using agents.
+Two people can use the same kind of agent in completely different ways.
 
-## What I'm building
+One might talk to their agent constantly. Another might connect a fitness tracker, let
+the agent process data in the background, and rarely have a conversation with it.
 
-An agent that grows and develops from what happens to it: its personality, its
-memories, its tasks and goals. Direct and indirect interactions each shape it in
-their own way.
+I wanted those differences to be visible.
 
-The first version is an interactive page with two example users. Move the sliders
-to change how each one uses their agent, and watch the agent grow.
+My approach is to give each agent a stable visual identity and a set of properties
+that change through interaction. Its personality determines its starting geometry. Its
+role influences its appearance. How it's used determines how it grows.
 
-## What it has to do
+The result is a procedurally generated shape that develops alongside the relationship
+between the user and agent.
 
-- **Grow with its user, and only with its user.** It changes depending on how it's
-  used. It never develops on its own, and it can't grow without outside input.
-- **Use only the user's own data** and the way they use it.
-- **Work with any agent.** ChatGPT, Gemini or Claude: the model doesn't depend on
-  which one you use.
+## The prototype
+
+The first version uses two fictional users with different interaction patterns.
+
+**Maya** talks to her agent frequently but rarely connects external data.
+
+**Sam** uses his agent primarily for workout tracking, with fewer direct conversations.
+
+The demo lets you adjust their interaction histories and see how their shapes change.
+You can also replay interactions one at a time to watch each agent develop.
+
+For now, the inputs are synthetic. I'm testing the visual model before connecting it
+to real agent histories.
 
 ## How it works
 
-Most systems would keep one number for "how much has this agent been used." That
-squashes very different habits into the same thing. Instead, each agent is a
-**multidimensional state model**: a set of independent parameters, where each
-kind of interaction moves its own dimension. A **parametric mapping** then turns
-each dimension into something you can see.
+The system separates an agent's identity from its evolving state.
 
-| What happens | What it changes |
-|---|---|
-| Indirect interactions (for example, logging a workout) | Density |
-| Direct interactions (for example, a conversation) | Sharpness |
-| The agent's personality | Its base geometry |
-| The agent's role | Its color and structural boundaries |
+**Identity** describes the characteristics that make an agent recognizable:
+personality, role, base geometry, symmetry, and a seed.
 
-The parameters fall into two groups:
+**Evolution** describes what changes as the agent is used.
 
-- **Identity** stays relatively stable and makes the agent recognizably *itself*:
-  color, base geometry, curvature, symmetry and a seed.
-- **Evolution** changes with use and shows the relationship growing: density,
-  complexity, size, layers and connectivity.
+Currently, the prototype maps interactions to two independent dimensions:
 
-The split is there so agents don't end up as the same shape in different colors:
-identity sets the shape, and use decides how that shape develops.
+| Input | State change | Visual effect |
+|---|---|---|
+| Direct interactions | Sharpness | Rounded lobes become more pointed |
+| Indirect interactions | Density | Additional outline layers appear |
+| Personality | Base geometry | Changes the shape's structure |
+| Role | Color and boundary | Changes its visual presentation |
+
+The distinction is important. Two agents shouldn't become identical simply because
+they've processed the same number of interactions.
 
 ```mermaid
-flowchart TD
-  A["Interactions and inputs<br/>direct, indirect, data the user gives"] --> B["Stored and labeled<br/>direct / indirect / other"]
-  B --> C["Procedural generation<br/>each dimension mapped to a visual trait"]
-  C --> D["The agent you see"]
+flowchart LR
+  A["Interaction events<br/>id + kind"] --> B["State model<br/>applyEvent"]
+  B --> C["Agent state<br/>identity + evolution"]
+  C --> D["Renderer<br/>state to SVG"]
+  D --> E["The agent you see"]
 ```
 
-## What it won't do (yet)
+### State updates
 
-- It won't change on its own, by design.
-- The first version uses two example users, not your real data. Letting you bring
-  your own agent's history comes later.
+Each interaction is treated as an event.
 
-## Try it
+The state model applies events individually and tracks their IDs, so the same
+interaction isn't counted twice if it's delivered again. Each accepted event produces
+a new state object; the previous one is never modified.
 
-Run a static server from the repo root and open `/procedural-agents/`:
+Growth also has diminishing returns. Each new interaction moves its corresponding
+dimension a fraction closer to its maximum, preventing the shape from growing
+indefinitely.
+
+An agent that stops receiving interactions stops developing.
+
+### Rendering
+
+The renderer converts agent state into SVG geometry.
+
+A seeded random generator introduces consistent irregularities into the base shape.
+Density controls the number of layers, sharpness changes the geometry of each lobe, and
+overall maturity influences size. A slow breathing animation runs on top.
+
+Given the same identity, state, and animation time, the generated geometry is
+reproducible.
+
+The state model and renderer are separate, so changing the visualization doesn't
+require changing how interactions are processed.
+
+## Engineering decisions
+
+**Why independent state dimensions?**
+
+A single activity score loses information about how the agent is being used. Separate
+dimensions let different kinds of interactions affect different visual properties.
+
+**Why event IDs?**
+
+Interactions might eventually come from external systems, where retries and duplicate
+deliveries are normal. Tracking IDs prevents duplicate events from changing the state
+twice.
+
+**Why bounded growth?**
+
+Without limits, the visualization could become increasingly complex as interaction
+counts grow. Diminishing returns allow it to develop over time without growing
+uncontrollably.
+
+**Why plain JavaScript and SVG?**
+
+This is a small experiment. I wanted to keep the implementation simple and make the
+state-to-shape transformation easy to inspect.
+
+## Running it locally
+
+There are no runtime dependencies or build steps.
+
+From the repository root:
 
 ```bash
 python3 -m http.server 8000
 ```
 
-Two synthetic users with opposite habits: Maya talks to her agent most days and
-rarely connects data; Sam lets his agent read every workout and checks in now and
-then. Move the sliders, or press **Grow from new** to watch an agent build up one
-interaction at a time.
+Open `http://localhost:8000/procedural-agents/`.
 
-## How the code is laid out
+To run the state-model tests:
 
-No dependencies and no build step.
+```bash
+cd procedural-agents
+npm test
+```
 
 | File | What it does |
 |---|---|
-| [`src/state.js`](src/state.js) | The state model. `applyEvent` takes one interaction and returns the next state; each kind moves only its own dimension. Duplicate event IDs are ignored, and growth has diminishing returns. |
-| [`src/shape.js`](src/shape.js) | The parametric mapping. Pure functions from state to SVG outlines: personality sets lobes, curvature and symmetry; density adds layers; sharpness narrows lobes into points. |
-| [`src/profiles.js`](src/profiles.js) | The two synthetic users and a deterministic stream of their interactions. |
-| [`src/app.js`](src/app.js) | The page: sliders rebuild the agent from its event stream; play applies events one at a time. |
-| [`test/state.test.js`](test/state.test.js) | Independence of dimensions, duplicate events, bounded growth. Run `npm test` in this folder. |
+| [`src/state.js`](src/state.js) | The state model: `applyEvent`, duplicate IDs, bounded growth |
+| [`src/shape.js`](src/shape.js) | The renderer: pure functions from state to SVG outlines |
+| [`src/profiles.js`](src/profiles.js) | The two synthetic users and their interaction streams |
+| [`src/app.js`](src/app.js) | The page: sliders, replay and drawing |
+| [`test/state.test.js`](test/state.test.js) | The state-model tests |
 
-## Where this comes from
+## What I've validated
 
-I run a small group of personal AI agents that help with my training, writing,
-job search and engineering. They don't have faces yet. This project is where
-I work out how they should, and the design comes back into that system once it's
-proven here.
+The current automated tests check that:
+
+- Direct and indirect interactions update only their respective dimensions.
+- Duplicate event IDs don't advance the state.
+- Growth slows and remains bounded, even after 1,000 interactions.
+
+This is an early prototype, not a production agent system. It currently uses synthetic
+data and predefined personality parameters.
+
+## What's next
+
+The next step is connecting the visualization to actual interaction histories from my
+personal agents.
+
+There are also a few questions I haven't answered yet.
+
+Should an agent's appearance change when it learns something important, rather than
+simply processing another interaction? Should unused characteristics fade? How much of
+an agent's identity should remain stable?
+
+I want to work through those questions before treating the model as finished.
+
+## Where this fits
+
+This is part of a larger project exploring personal AI agents that adapt to their users
+over time.
+
+I already have agents helping with training, writing, and engineering. This experiment
+is about giving them a visual identity that reflects their individual histories.
+
+They don't have faces yet. I'm working on it.

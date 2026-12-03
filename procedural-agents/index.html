@@ -15,21 +15,53 @@
       <header>
         <p class="eyebrow">Standalones · Procedural Agents</p>
         <h1>What would your agent look like if its shape came from how you use it?</h1>
+        <p class="subtitle">An experiment in state-driven agent visualization and procedural identity.</p>
         <p class="lede">
-          Each agent below keeps several independent dimensions of state. Conversations
-          sharpen it. Data it reads on its own makes it denser. Its personality sets the
-          base shape and its role sets the color and boundary. Move the sliders, or press
-          play to watch it grow one interaction at a time.
+          Two synthetic users with opposite habits. Move the sliders, or press
+          <em>Grow from new</em> to watch an agent develop one interaction at a time.
         </p>
+        <dl class="meta">
+          <div><dt>Project</dt><dd>Independent R&amp;D</dd></div>
+          <div><dt>Focus</dt><dd>Agent systems and generative UI</dd></div>
+          <div><dt>Status</dt><dd>Interactive prototype</dd></div>
+          <div><dt>Built with</dt><dd>JavaScript, SVG, Node test runner. No dependencies.</dd></div>
+        </dl>
       </header>
 
       <section id="agents" class="agents" aria-label="Two example agents"></section>
 
-      <section class="how">
-        <h2>How the mapping works</h2>
+      <section class="story" aria-labelledby="why">
+        <h2 id="why"><span class="num">01</span> Why I built this</h2>
+        <p>
+          I run several personal AI agents. They have different personalities, different
+          responsibilities, and different relationships with me. But visually? They don't
+          have much of an identity.
+        </p>
+        <p>
+          Two people can use the same kind of agent in completely different ways. One talks
+          to it constantly; another connects a fitness tracker and rarely has a conversation.
+          I wanted those differences to be visible. Rather than designing an avatar for each
+          agent, I designed a system that generates one.
+        </p>
+      </section>
+
+      <section class="story" aria-labelledby="how">
+        <h2 id="how"><span class="num">02</span> How it works</h2>
+        <p>
+          The system separates an agent's <strong>identity</strong> (personality, role, base
+          geometry, a seed) from its <strong>evolution</strong>, the state that changes as it
+          is used. Interactions go through the state model; the renderer only reads state.
+        </p>
+        <ol class="flow" aria-label="Architecture">
+          <li><b>Interaction events</b><small>an ID and a kind</small></li>
+          <li><b>State model</b><small><code>applyEvent</code> in state.js</small></li>
+          <li><b>Agent state</b><small>identity + evolution</small></li>
+          <li><b>Renderer</b><small>state to SVG in shape.js</small></li>
+          <li><b>The agent you see</b><small>above</small></li>
+        </ol>
         <table>
           <thead>
-            <tr><th>What happens</th><th>Dimension</th><th>What you see</th></tr>
+            <tr><th>Input</th><th>State change</th><th>Visual effect</th></tr>
           </thead>
           <tbody>
             <tr><td>Direct interactions (conversations, check-ins)</td><td>Sharpness</td><td>Rounded lobes become points</td></tr>
@@ -38,13 +70,43 @@
             <tr><td>Role (stable)</td><td>Color and boundary</td><td>Line color and the outer ring</td></tr>
           </tbody>
         </table>
+      </section>
+
+      <section class="story" aria-labelledby="decisions">
+        <h2 id="decisions"><span class="num">03</span> Engineering decisions</h2>
+        <table>
+          <thead>
+            <tr><th>Decision</th><th>Why</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Independent state dimensions</td><td>A single activity score loses how the agent is used. Two agents shouldn't look the same just because they've seen the same number of interactions.</td></tr>
+            <tr><td>Event IDs, duplicates ignored</td><td>Real interactions will come from external systems, where retries and duplicate deliveries are normal. The same event never moves the state twice.</td></tr>
+            <tr><td>Bounded growth</td><td>Each interaction closes a fixed share of the gap to the maximum, so growth slows as an agent matures and never runs away. No interactions, no change.</td></tr>
+            <tr><td>New state per event</td><td>Each accepted event returns a new state object and never modifies the old one, so any state can be rebuilt by replaying its events.</td></tr>
+            <tr><td>Reproducible geometry</td><td>A seeded random generator gives each agent its own irregularities. The same identity, state and animation time always draw the same shape.</td></tr>
+          </tbody>
+        </table>
         <p class="note">
-          Each interaction closes a fixed share of the gap to the maximum, so growth slows as
-          an agent matures and never runs away. Nothing changes without an interaction: an
-          agent you stop using stays as it was. Both users here are synthetic.
-          <a href="https://github.com/haleyparks329/standalones/tree/main/procedural-agents">Read the design and code</a>.
+          All five are in the prototype. Three tests cover independent dimensions,
+          duplicate events, and bounded growth. The inputs are synthetic and the
+          personalities are set by hand: this is a visualization prototype, not yet
+          connected to a real agent.
         </p>
       </section>
+
+      <section class="story" aria-labelledby="next">
+        <h2 id="next"><span class="num">04</span> What's next</h2>
+        <p>
+          Connecting the visualization to real interaction histories from my own agents,
+          which help with training, writing, and engineering. A few questions I haven't
+          answered yet: should an agent's appearance change when it learns something
+          important, rather than simply processing another interaction? Should unused
+          characteristics fade? How much of an agent's identity should remain stable?
+        </p>
+        <p>They don't have faces yet. I'm working on it.</p>
+      </section>
+
+      <a class="source" href="https://github.com/haleyparks329/standalones/tree/main/procedural-agents">View source code &amp; technical design ↗</a>
     </main>
 
     <template id="agent-card">
