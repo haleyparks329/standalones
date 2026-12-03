@@ -91,14 +91,36 @@ h1 { font-size: clamp(1.6rem, 4vw, 2.3rem); line-height: 1.15; margin: 0 0 16px;
 .card-foot button:hover { background: color-mix(in oklab, var(--role-ink) 10%, transparent); }
 .playing .card-foot button { opacity: 0.5; }
 
-.how { margin-top: 48px; max-width: 760px; }
-.how h2 { font-size: 1.2rem; }
-.how table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
-.how th, .how td { text-align: left; padding: 8px 10px 8px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
-.how th { color: var(--muted); font-weight: 500; }
-.note { color: var(--muted); font-size: 0.9rem; }
-.note a { color: inherit; }
+.subtitle { font-size: 1.1rem; font-weight: 500; margin: 0 0 12px; }
+
+.meta { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 20px 0 0; padding-top: 14px; border-top: 1px solid var(--line); font-size: 0.88rem; }
+.meta dt { color: var(--muted); font-size: 0.78rem; }
+.meta dd { margin: 0; font-weight: 500; }
+
+.story { margin-top: 56px; max-width: 760px; }
+.story h2 { font-size: 1.25rem; margin: 0 0 12px; }
+.story .num { color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; margin-right: 6px; }
+.story p { margin: 0 0 12px; }
+.story table { width: 100%; border-collapse: collapse; font-size: 0.92rem; margin-top: 8px; }
+.story th, .story td { text-align: left; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.story th { color: var(--muted); font-weight: 500; }
+.story td:first-child { font-weight: 500; }
+.story code { font-size: 0.85em; }
+
+.flow { list-style: none; display: flex; flex-wrap: wrap; gap: 0; padding: 0; margin: 20px 0; }
+.flow li { flex: 1 1 120px; display: flex; flex-direction: column; justify-content: center; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; position: relative; margin-right: 22px; margin-bottom: 8px; font-size: 0.9rem; }
+.flow li:last-child { margin-right: 0; }
+.flow li:not(:last-child)::after { content: "→"; position: absolute; right: -18px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+.flow small { color: var(--muted); font-size: 0.78rem; }
+
+.note { color: var(--muted); font-size: 0.9rem; margin-top: 12px; }
+
+.source { display: inline-block; margin-top: 40px; font-weight: 700; color: var(--ink); border: 1px solid var(--ink); border-radius: 999px; padding: 10px 20px; text-decoration: none; }
+.source:hover { background: color-mix(in oklab, var(--ink) 8%, transparent); }
 
 @media (max-width: 520px) {
-  .how table { font-size: 0.85rem; }
+  .story table { font-size: 0.85rem; }
+  .flow { flex-direction: column; }
+  .flow li { flex: none; margin-right: 0; margin-bottom: 22px; }
+  .flow li:not(:last-child)::after { content: "↓"; right: auto; left: 50%; top: auto; bottom: -20px; transform: none; }
 }
